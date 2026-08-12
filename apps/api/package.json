@@ -1,0 +1,27 @@
+{
+  "name": "@agent-team/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --filter @agent-team/contracts build && tsx watch src/server.ts",
+    "build": "pnpm --filter @agent-team/contracts build && pnpm --filter @agent-team/db build && tsc -p tsconfig.build.json",
+    "start": "node dist/server.js",
+    "lint": "eslint --config ../../eslint.config.mjs src test",
+    "typecheck": "pnpm --filter @agent-team/contracts build && pnpm --filter @agent-team/db build && tsc --noEmit -p tsconfig.json",
+    "test": "pnpm --filter @agent-team/contracts build && vitest run"
+  },
+  "dependencies": {
+    "@agent-team/contracts": "workspace:*",
+    "@agent-team/db": "workspace:*",
+    "@hono/node-server": "^1.14.1",
+    "hono": "^4.7.11",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^3.2.4"
+  }
+}

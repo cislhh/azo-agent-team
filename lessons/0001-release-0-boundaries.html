@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>第 1 节：从 li 渲染到系统边界</title>
+    <link rel="stylesheet" href="../assets/course.css">
+  </head>
+  <body>
+    <article>
+      <header>
+        <p class="eyebrow">AI Full-Stack Engineer · Release 0 · 30 minutes</p>
+        <h1>第 1 节：从直接查列表，到知道边界在哪</h1>
+        <p class="lead">你刚才说的那种写法，页面里直接查列表再渲染 <code>li</code>，不是错。它的问题是只能解决“看见数据”，解决不了“谁能看、谁能改、为什么会冲突、哪里该报错”。这节课就是把这几个问题拆开。</p>
+      </header>
+
+      <section>
+        <h2>你熟悉的写法</h2>
+        <div class="callout">
+          <p>这类代码你大概率写过：</p>
+          <pre><code>export default async function Page() {
+  const items = await db.task.findMany()
+
+  return (
+    &lt;ul&gt;
+      {items.map((item) =&gt; (
+        &lt;li key={item.id}&gt;{item.title}&lt;/li&gt;
+      ))}
+    &lt;/ul&gt;
+  )
+}</code></pre>
+        </div>
+        <p>它适合一个“读列表”的小页面，因为数据流很短。可一旦你把权限、错误、事务和跨页面一致性加进来，页面就会从“展示层”变成“业务中枢”，然后每个页面都会复制一份规则。</p>
+      </section>
+
+      <section>
+        <h2>什么时候它会坏</h2>
+        <div class="diagram" aria-label="失败链路图">
+          <div class="node"><strong>第 1 版</strong>页面里查列表</div>
+          <div class="node"><strong>第 2 版</strong>加权限判断</div>
+          <div class="node"><strong>第 3 版</strong>再加编辑和错误处理</div>
+          <div class="node"><strong>第 4 版</strong>别的页面也要同一规则</div>
+        </div>
+        <p>这时最常见的坏结果是：一个页面忘了权限检查，另一个页面忘了统一错误格式，第三个页面查的字段和第一个页面不同。你会感觉“代码还能跑”，但系统已经开始分裂了。</p>
+      </section>
+
+      <section>
+        <h2>逐行拆开：这段代码其实做了五件事</h2>
+        <p>先不要急着记“分层”这个词。看你熟悉的代码，它同时承担了五种责任：</p>
+        <ol>
+          <li><code>db.task.findMany()</code> 选择了数据来源。</li>
+          <li>查询条件决定了用户能看到哪些任务。</li>
+          <li>查询结果的形状直接变成了 UI 依赖。</li>
+          <li>数据库异常会直接冒到页面。</li>
+          <li>另一个入口要复用这条规则时，只能复制代码。</li>
+        </ol>
+        <p>第一件是数据访问，第二件已经是授权，第三件是接口契约，第四件是错误边界，第五件是复用和测试问题。它们碰巧挤在一个函数里，所以 demo 看起来很简单；规模一大，修改一个点就会牵动所有点。</p>
+        <div class="callout">
+          <p><strong>关键判断：</strong>不是“页面绝对不能查数据”，而是页面不能成为业务规则的唯一拥有者。页面可以编排数据，但“谁能看什么”和“写入是否成立”必须有一个可复用、可测试的服务端入口。</p>
+        </div>
+      </section>
+
+      <section>
+        <h2>我们要学的不是“会写 li”</h2>
+        <div class="diagram" aria-label="请求边界图">
+          <div class="node"><strong>Browser</strong>展示、交互、发请求</div>
+          <div class="node"><strong>Next.js Web</strong>页面编排、UI 组合</div>
+          <div class="node"><strong>Hono API</strong>HTTP 入口、错误映射</div>
+          <div class="node"><strong>Domain + Data</strong>权限、不变量、事务</div>
+        </div>
+        <p>你以后当然还是会渲染 <code>li</code>，只是它不再自己决定“查什么、能不能看、失败怎么办”。它只负责把契约好的数据画出来。那才是可维护的分工。</p>
+      </section>
+
+      <section>
+        <h2>这个项目里的一条正确链路</h2>
+        <pre><code>Browser → Next.js Web → Hono API → Domain module → Data</code></pre>
+        <ol>
+          <li>Browser 只接触公开页面和公开 API。</li>
+          <li>Next.js Web 负责把页面拼出来。</li>
+          <li>Hono API 接收请求、校验形状、生成 request ID、返回稳定错误。</li>
+          <li>Domain module 决定权限、不变量和事务。</li>
+          <li>Data 层只保存事实，不自己发明业务规则。</li>
+        </ol>
+        <p>你可以把它理解成：页面负责“看见”，API 负责“说话”，领域负责“判断”，数据库负责“记住”。</p>
+      </section>
+
+      <section>
+        <h2>走读一次请求：<code>GET /health</code></h2>
+        <p>健康检查故意不查业务数据库，因为它要回答的是“这个 API 进程还活着吗”，不是“业务数据是否完整”。把请求按时间顺序看一遍：</p>
+        <ol>
+          <li>浏览器发送 HTTP 请求，带上方法和路径。</li>
+          <li>Node.js 接收连接，把请求交给 Hono 的路由匹配。</li>
+          <li>请求 ID 中间件先建立本次请求的关联标识。</li>
+          <li>路由处理器构造稳定的 JSON 响应。</li>
+          <li>浏览器根据状态码和响应体决定显示成功、失败或重试。</li>
+        </ol>
+        <pre><code>HTTP GET /health
+            ↓
+Node process → Hono route → JSON response
+            ↓
+{ "status": "ok", "service": "api", "requestId": "..." }</code></pre>
+        <p>这里暂时没有 Prisma、登录和业务规则，正是为了让你先看清“进程如何接收请求、如何返回结果”。后面再把复杂性一层层加回来。</p>
+      </section>
+
+      <section>
+        <h2>四种失败，不要混成一个“报错了”</h2>
+        <table>
+          <thead><tr><th>失败位置</th><th>例子</th><th>应该由谁处理</th></tr></thead>
+          <tbody>
+            <tr><td>网络/进程</td><td>API 没启动、请求超时</td><td>客户端显示重试；日志记录请求 ID</td></tr>
+            <tr><td>输入形状</td><td>缺少 <code>projectId</code></td><td>API 用 Schema 拒绝，返回稳定错误码</td></tr>
+            <tr><td>业务规则</td><td>用户不是项目成员</td><td>Domain 做授权判断，不能靠隐藏按钮</td></tr>
+            <tr><td>未知故障</td><td>数据库连接池耗尽</td><td>服务端记录细节，客户端只收到安全信息</td></tr>
+          </tbody>
+        </table>
+        <p>“Zod 校验通过”只代表输入长得像要求的形状；它不代表用户有权限，也不代表操作在当前版本上仍然成立。</p>
+      </section>
+
+      <section>
+        <h2>一个更像真实项目的例子</h2>
+        <div class="callout">
+          <p>页面不再直接写业务规则，而是这样：</p>
+          <pre><code>// apps/web
+export default async function Page() {
+  const res = await fetch("/api/health")
+  const data = await res.json()
+
+  return (
+    &lt;ul&gt;
+      &lt;li&gt;{data.service}: {data.status}&lt;/li&gt;
+    &lt;/ul&gt;
+  )
+}</code></pre>
+          <pre><code>// apps/api
+app.get("/health", (c) =&gt; {
+  return c.json({
+    status: "ok",
+    service: "api",
+    requestId: c.get("requestId"),
+  })
+})</code></pre>
+        </div>
+        <p>这里的重点不是代码本身，而是责任分离：Web 拿结果并画出来，API 决定结果长什么样。以后如果权限、事务或错误处理变化，你改 API，而不是把每个页面都翻一遍。</p>
+      </section>
+
+      <section>
+        <h2>你现在要学会的判断</h2>
+        <div class="task">
+          <p>每看到一段代码，先问自己四个问题：</p>
+          <ol>
+            <li>它是在展示、编排，还是在做规则判断？</li>
+            <li>它会不会被多个页面复用？</li>
+            <li>它会不会涉及权限、事务、并发或错误格式？</li>
+            <li>它放在页面里，后面会不会很难测试？</li>
+          </ol>
+        </div>
+        <p>如果答案里出现“规则判断”“多个页面复用”“权限”“事务”，那它就不该只是一个页面里的小函数了。</p>
+      </section>
+
+      <section>
+        <h2>即时练习：把责任放回正确位置</h2>
+        <p>先自己判断，再点击答案。每题只有一个最合适的拥有者。</p>
+        <div class="quiz" data-answer="api">
+          <p><strong>1.</strong> 把请求体解析成 JSON，并在缺少 <code>title</code> 时返回 400，应该放在哪里？</p>
+          <button type="button" data-choice="ui">页面组件</button>
+          <button type="button" data-choice="api">API 入口</button>
+          <button type="button" data-choice="db">数据库触发器</button>
+          <p class="quiz-result" aria-live="polite"></p>
+        </div>
+        <div class="quiz" data-answer="domain">
+          <p><strong>2.</strong> 判断“当前用户是否是项目成员”，应该放在哪里？</p>
+          <button type="button" data-choice="ui">页面组件</button>
+          <button type="button" data-choice="domain">Domain 模块</button>
+          <button type="button" data-choice="db">CSS 样式</button>
+          <p class="quiz-result" aria-live="polite"></p>
+        </div>
+        <div class="quiz" data-answer="ui">
+          <p><strong>3.</strong> 将已经满足契约的任务数组显示成多个 <code>li</code>，应该放在哪里？</p>
+          <button type="button" data-choice="ui">页面组件</button>
+          <button type="button" data-choice="api">API 入口</button>
+          <button type="button" data-choice="domain">Domain 模块</button>
+          <p class="quiz-result" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section>
+        <h2>你的练习</h2>
+        <div class="task">
+          <p>这次别写代码，先写 8 行以内的答案：</p>
+          <ol>
+            <li>为什么“直接查列表再渲染 li”在 demo 里可行？</li>
+            <li>它在这个项目里什么时候会坏？</li>
+            <li>Browser、Web、API、Domain 各自该负责什么？</li>
+            <li><code>GET /health</code> 为什么是适合第一节做的接口？</li>
+          </ol>
+        </div>
+        <details>
+          <summary>自检答案</summary>
+          <p>如果你写对了，答案里应该出现“展示层”“权限/事务不该在页面里”“API 负责契约”“Domain 负责规则”“health 不碰业务数据库”这些意思。</p>
+        </details>
+      </section>
+
+      <section>
+        <h2>主资料</h2>
+        <p>先看 <a href="https://nodejs.org/en/learn/getting-started/introduction-to-nodejs">Node.js introduction</a> 和 <a href="https://hono.dev/docs/getting-started/basic">Hono basic routing</a>。你只需要先抓住“请求怎么走”和“HTTP 入口放哪”，不用追求把所有文档一次看完。</p>
+        <p>快速参考：<a href="../reference/release-0-boundary-checklist.html">Release 0 边界检查表</a>。</p>
+      </section>
+
+      <footer>
+        你不是要背概念，你是要练出判断边界的眼睛。把上面的 4 个问题写出来，我会按你的答案继续往下教，不会让你自己猜。
+      </footer>
+    </article>
+    <script>
+      document.querySelectorAll('.quiz').forEach((quiz) => {
+        quiz.querySelectorAll('button').forEach((button) => {
+          button.addEventListener('click', () => {
+            const result = quiz.querySelector('.quiz-result')
+            const correct = button.dataset.choice === quiz.dataset.answer
+            result.textContent = correct
+              ? '对。这个责任的拥有者应该稳定，才能被多个入口复用和测试。'
+              : '再想一下：这个选择会不会让页面承担规则，或让数据库承担 HTTP 适配？'
+            result.className = `quiz-result ${correct ? 'correct' : 'retry'}`
+          })
+        })
+      })
+    </script>
+  </body>
+</html>

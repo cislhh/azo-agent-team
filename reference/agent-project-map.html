@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Agent 开源项目地图</title>
+    <link rel="stylesheet" href="../assets/course.css">
+  </head>
+  <body>
+    <article>
+      <header>
+        <p class="eyebrow">GitHub study ladder · checked 2026-08-08</p>
+        <h1>不要同时学五个框架</h1>
+        <p class="lead">先用自己的小循环理解原理，再按问题引入框架。每个仓库只回答一个工程问题。</p>
+      </header>
+      <section>
+        <h2>推荐顺序</h2>
+        <table>
+          <thead><tr><th>顺序</th><th>仓库</th><th>回答什么问题</th><th>你的练习</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><a href="https://github.com/vercel/ai">vercel/ai</a></td><td>如何定义工具、让模型返回结构化结果，并把结果流式传给 UI？</td><td>用 Zod 定义 <code>findCapacity</code>，拒绝非法参数。</td></tr>
+            <tr><td>2</td><td><a href="https://github.com/openai/openai-agents-js">openai/openai-agents-js</a></td><td>工具、handoff、guardrail、session 和 tracing 怎样组成 Agent runtime？</td><td>加入一个只读工具和一个必须人工确认的 guardrail。</td></tr>
+            <tr><td>3</td><td><a href="https://github.com/langchain-ai/langgraphjs">langchain-ai/langgraphjs</a></td><td>当流程需要暂停、恢复、重试和持久状态时，如何显式建图？</td><td>把容量分析拆成意图、读取、计划、审批四个节点。</td></tr>
+            <tr><td>4</td><td><a href="https://github.com/modelcontextprotocol/typescript-sdk">modelcontextprotocol/typescript-sdk</a></td><td>工具和资源如何成为跨 Agent/客户端复用的协议边界？</td><td>把一个查询工具暴露成 MCP server，并写一个最小 client。</td></tr>
+            <tr><td>5</td><td><a href="https://github.com/triggerdotdev/trigger.dev">triggerdotdev/trigger.dev</a></td><td>长任务、定时任务、重试和观测怎样脱离 HTTP 请求生命周期？</td><td>每天生成容量报告；失败可重试且不重复发通知。</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section>
+        <h2>怎样读仓库才不会迷路</h2>
+        <ol>
+          <li>先看 README 的 Quick Start，只运行一个最小示例。</li>
+          <li>找到示例的入口文件，画“输入 → 模型 → 工具 → 输出”的调用链。</li>
+          <li>只追三个实现：工具类型、错误/重试边界、状态保存。</li>
+          <li>把同一行为改写进本项目，再用测试证明行为，而不是复制文件结构。</li>
+        </ol>
+        <div class="callout"><p><strong>停止条件：</strong>如果你还不能解释一次工具调用失败时会发生什么，就不要进入下一个仓库。</p></div>
+      </section>
+      <section>
+        <h2>项目选择的取舍</h2>
+        <p>Browser-use 很有影响力，但主要是 Python；Semantic Kernel 很成熟，但主线是 C#。它们可以作为架构观察对象，暂不作为你的实现主线。更高层框架也暂缓，直到你能手写一个最小循环并测试它。</p>
+      </section>
+      <section>
+        <h2>可信资料</h2>
+        <p>仓库只是代码样本；概念以官方文档为准：<a href="https://ai-sdk.dev/docs">AI SDK docs</a>、<a href="https://platform.openai.com/docs/guides/agents">OpenAI Agents guide</a>、<a href="https://langchain-ai.github.io/langgraphjs/">LangGraph.js docs</a>、<a href="https://modelcontextprotocol.io/docs">MCP docs</a>、<a href="https://trigger.dev/docs">Trigger.dev docs</a>。</p>
+      </section>
+      <footer>打开 <a href="../lessons/0002-agent-is-a-controlled-loop.html">下一节课</a>，先设计一个安全的只读工具。</footer>
+    </article>
+  </body>
+</html>

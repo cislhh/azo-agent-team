@@ -1,0 +1,60 @@
+:root {
+  color: #18212b;
+  background: #f4f6f8;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.55;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+article {
+  width: min(920px, calc(100% - 32px));
+  margin: 36px auto 64px;
+  background: #ffffff;
+  border: 1px solid #d6dde4;
+  box-shadow: 0 12px 36px rgb(24 33 43 / 8%);
+}
+
+header, section, footer { padding: 28px 34px; }
+
+header { border-bottom: 6px solid #1b7f78; }
+
+section + section { border-top: 1px solid #e5e9ed; }
+
+h1, h2, h3 { line-height: 1.2; margin: 0 0 14px; }
+h1 { font-size: 2rem; }
+h2 { font-size: 1.25rem; color: #0f5c57; }
+h3 { font-size: 1rem; }
+p, li { max-width: 72ch; }
+a { color: #0a665f; }
+
+.eyebrow { color: #61707f; font-size: .88rem; font-weight: 700; text-transform: uppercase; }
+.lead { font-size: 1.15rem; max-width: 62ch; }
+.callout { border-left: 4px solid #c64d36; background: #fff5f2; padding: 14px 18px; }
+.diagram { display: grid; gap: 12px; grid-template-columns: repeat(4, 1fr); margin: 20px 0; }
+.node { border: 1px solid #9eb4b3; background: #eff8f7; min-height: 100px; padding: 14px; }
+.node strong { display: block; color: #0f5c57; }
+.arrow { color: #71818a; text-align: center; font-size: 1.6rem; }
+.task { background: #f5f8fc; border: 1px solid #cad7e6; padding: 18px; }
+details { border: 1px solid #d6dde4; padding: 10px 14px; margin: 10px 0; }
+summary { cursor: pointer; font-weight: 700; }
+code { background: #edf1f4; padding: 2px 5px; }
+table { width: 100%; border-collapse: collapse; margin: 18px 0; }
+th, td { border: 1px solid #d6dde4; padding: 10px 12px; text-align: left; vertical-align: top; }
+th { background: #eff8f7; color: #0f5c57; }
+.quiz { border: 1px solid #cad7e6; padding: 16px 18px; margin: 14px 0; background: #fbfcfe; }
+.quiz button { border: 1px solid #8ba4b5; background: #ffffff; color: #18212b; cursor: pointer; margin: 4px 8px 4px 0; padding: 8px 12px; }
+.quiz button:hover, .quiz button:focus-visible { border-color: #0f5c57; background: #eff8f7; }
+.quiz-result { min-height: 1.55em; margin: 10px 0 0; }
+.quiz-result.correct { color: #0c6b45; }
+.quiz-result.retry { color: #a33e2b; }
+footer { color: #52606d; font-size: .92rem; }
+
+@media (max-width: 680px) {
+  article { width: 100%; margin: 0; border: 0; box-shadow: none; }
+  header, section, footer { padding: 22px; }
+  .diagram { grid-template-columns: 1fr; }
+  .arrow { display: none; }
+}
