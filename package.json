@@ -2,26 +2,21 @@
   "name": "agent-team",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "pnpm@10.28.2",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
-  },
-  "dependencies": {
-    "next": "16.3.0",
-    "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "dev": "pnpm --parallel --filter @agent-team/web --filter @agent-team/api dev",
+    "dev:web": "pnpm --filter @agent-team/web dev",
+    "dev:api": "pnpm --filter @agent-team/api dev",
+    "build": "pnpm --filter @agent-team/contracts build && pnpm --filter @agent-team/db build && pnpm --filter @agent-team/web build && pnpm --filter @agent-team/api build",
+    "build:web": "pnpm --filter @agent-team/web build",
+    "build:api": "pnpm --filter @agent-team/api build",
+    "lint": "pnpm --filter @agent-team/web lint && pnpm --filter @agent-team/api lint && pnpm --filter @agent-team/contracts lint && pnpm --filter @agent-team/db lint",
+    "typecheck": "pnpm --filter @agent-team/contracts typecheck && pnpm --filter @agent-team/db typecheck && pnpm --filter @agent-team/web typecheck && pnpm --filter @agent-team/api typecheck",
+    "test": "pnpm --filter @agent-team/contracts test && pnpm --filter @agent-team/db test && pnpm --filter @agent-team/api test"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "16.3.0",
-    "tailwindcss": "^4",
-    "typescript": "^5"
-  },
-  "packageManager": "pnpm@10.28.2"
+    "@eslint/js": "^9.17.0",
+    "eslint": "^9.17.0",
+    "typescript-eslint": "^8.18.0"
+  }
 }

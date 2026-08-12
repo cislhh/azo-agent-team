@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Node.js + TypeScript + Zod + Agent 学习路线</title>
+    <link rel="stylesheet" href="../assets/course.css">
+  </head>
+  <body>
+    <article>
+      <header>
+        <p class="eyebrow">Career transition map · 10 hours / week</p>
+        <h1>从前端到后端与 Agent 工程</h1>
+        <p class="lead">目标不是学完一堆技术，而是交付一个能解释、能测试、能处理失败的资源规划平台，并把它变成求职作品。</p>
+      </header>
+      <section>
+        <h2>先回答：Agent 开发到底开发什么</h2>
+        <p>Agent 是一个由模型参与决策、但受代码边界约束的业务流程。它不是接一个聊天框，而是把自然语言请求转成计划，调用受限工具，验证结果，在需要时请求人批准，并留下可追踪的记录。</p>
+        <pre><code>用户目标 → 结构化意图 → 读取工具 → 计划/验证 → 人工批准 → 写入工具 → 审计</code></pre>
+        <p>本项目的示例：用户问“未来两周哪个项目会超出容量？”Agent 只能读取项目和容量；用户确认后，它才能调用带权限、幂等键和版本检查的写入命令。</p>
+      </section>
+      <section>
+        <h2>六个阶段，六个可展示成果</h2>
+        <table>
+          <thead><tr><th>阶段</th><th>重点</th><th>必须交付</th></tr></thead>
+          <tbody>
+            <tr><td>0. 工程地基<br>4 周</td><td>Node 运行时、HTTP、TypeScript、Git、测试、错误边界</td><td>可运行的 <code>/health</code> API 与边界图</td></tr>
+            <tr><td>1. 后端核心<br>6 周</td><td>Hono、Zod、PostgreSQL、Prisma、授权、事务、并发</td><td>项目/成员/任务纵向切片，含集成测试</td></tr>
+            <tr><td>2. Agent 原语<br>4 周</td><td>结构化输出、工具契约、超时、重试、成本</td><td>只读容量分析 Agent，工具调用可回放</td></tr>
+            <tr><td>3. 受控副作用<br>5 周</td><td>审批、幂等、乐观并发、审计、拒绝路径</td><td>提议变更 → 用户确认 → 安全写入</td></tr>
+            <tr><td>4. 状态与协议<br>5 周</td><td>LangGraph 状态图、checkpoint、MCP 工具/资源边界</td><td>可暂停恢复的 Agent 与一个 MCP server</td></tr>
+            <tr><td>5. 可靠交付<br>6 周</td><td>后台任务、工作流、观测、评测集、部署</td><td>定时容量报告、失败重试、Agent 回归评测</td></tr>
+          </tbody>
+        </table>
+        <p>总量约 30 周，按每周 10 小时估计。进度以交付物通过检查为准，不以看完视频或文档页数为准。</p>
+      </section>
+      <section>
+        <h2>每周学习回路</h2>
+        <ol>
+          <li>1 小时：从官方资料只读当前阶段所需的最小概念。</li>
+          <li>4 小时：在主项目里完成一个垂直行为（输入、规则、数据、响应、测试）。</li>
+          <li>2 小时：故意制造一个失败（权限、超时、并发或坏输入）并记录证据。</li>
+          <li>2 小时：阅读一个开源项目对应模块，画出调用链，不复制架构。</li>
+          <li>1 小时：复述与自测；把真正掌握的判断写进 learning record。</li>
+        </ol>
+      </section>
+      <section>
+        <h2>求职验收标准</h2>
+        <div class="task">
+          <ul>
+            <li>能画出一次请求从浏览器到数据库、Agent 工具和审计记录的路径。</li>
+            <li>能解释 Zod 形状校验与领域授权/不变量的差别。</li>
+            <li>能展示一个失败测试：重试不会重复写入，并发冲突会被明确拒绝。</li>
+            <li>能说明模型为什么不能直接访问数据库，以及何时必须人工批准。</li>
+            <li>能用日志、request ID、trace 和评测样例定位一次 Agent 错误。</li>
+          </ul>
+        </div>
+      </section>
+      <section>
+        <h2>下一步</h2>
+        <p>完整的仓库选择和阅读顺序见 <a href="agent-project-map.html">Agent 项目地图</a>；第一节先学习 <a href="../lessons/0002-agent-is-a-controlled-loop.html">Agent 是受控循环</a>。</p>
+      </section>
+      <footer>这是一张路线图，不是“学完就一定入职”的承诺。每个阶段的可运行证据、失败处理和复述能力，才是转职的真实信号。</footer>
+    </article>
+  </body>
+</html>

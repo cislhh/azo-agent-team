@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>第 2 节：Agent 是受控循环</title>
+    <link rel="stylesheet" href="../assets/course.css">
+  </head>
+  <body>
+    <article>
+      <header>
+        <p class="eyebrow">AI Full-Stack Engineer · Agent 0 · 25 minutes</p>
+        <h1>Agent 不是聊天框，而是一条可审计的业务流程</h1>
+        <p class="lead">今天只建立一个判断：模型可以提出下一步，但代码决定它能做什么。你会为资源规划平台设计第一个只读工具。</p>
+      </header>
+      <section>
+        <h2>先看一个具体请求</h2>
+        <p>用户说：“下周二下午，哪个项目会超出容量？”普通聊天机器人只能生成一段可能正确的文字。一个后端 Agent 要完成更多事情：</p>
+        <ol>
+          <li>把自然语言解析成日期范围和项目范围。</li>
+          <li>调用只读工具读取真实容量。</li>
+          <li>检查工具结果是否完整、是否过期。</li>
+          <li>用固定结构返回结论、证据和不确定性。</li>
+        </ol>
+        <p>这已经是 Agent 开发：模型参与决策，业务代码控制边界。</p>
+      </section>
+      <section>
+        <h2>最小循环</h2>
+        <pre><code>request
+  ↓
+structured intent (Zod)
+  ↓
+read-only tool
+  ↓
+model proposes answer
+  ↓
+validate + log + return</code></pre>
+        <p>先不要加入多 Agent、向量数据库或自主执行。复杂度应该来自真实需求，而不是来自名词。</p>
+      </section>
+      <section>
+        <h2>工具不是“给模型一个函数”那么简单</h2>
+        <table>
+          <thead><tr><th>边界</th><th>你的设计</th></tr></thead>
+          <tbody>
+            <tr><td>输入形状</td><td>Zod schema：<code>from</code>、<code>to</code>、可选 <code>projectId</code></td></tr>
+            <tr><td>权限</td><td>工具内部根据 request context 检查项目成员身份</td></tr>
+            <tr><td>副作用</td><td>第一版只读；不发送邮件、不修改任务</td></tr>
+            <tr><td>失败</td><td>返回稳定错误码；不把数据库堆栈交给模型或用户</td></tr>
+            <tr><td>证据</td><td>结果包含查询时间、数据范围和 request ID</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section>
+        <h2>练习：给工具画护栏</h2>
+        <div class="quiz" data-answer="read">
+          <p><strong>1.</strong> 第一版容量 Agent 最适合暴露哪一种工具？</p>
+          <button type="button" data-choice="read">读取容量</button>
+          <button type="button" data-choice="write">直接改任务</button>
+          <button type="button" data-choice="email">自动发邮件</button>
+          <p class="quiz-result" aria-live="polite"></p>
+        </div>
+        <div class="quiz" data-answer="schema">
+          <p><strong>2.</strong> Zod 在工具边界首先保证什么？</p>
+          <button type="button" data-choice="schema">输入形状</button>
+          <button type="button" data-choice="auth">用户权限</button>
+          <button type="button" data-choice="truth">模型绝对正确</button>
+          <p class="quiz-result" aria-live="polite"></p>
+        </div>
+        <div class="quiz" data-answer="human">
+          <p><strong>3.</strong> 未来要修改任务时，第一道安全门是什么？</p>
+          <button type="button" data-choice="human">人工确认</button>
+          <button type="button" data-choice="prompt">更长提示词</button>
+          <button type="button" data-choice="hidden">隐藏按钮</button>
+          <p class="quiz-result" aria-live="polite"></p>
+        </div>
+      </section>
+      <section>
+        <h2>你的作业</h2>
+        <div class="task">
+          <p>写一个不超过 12 行的工具设计：</p>
+          <ol>
+            <li>工具名和 Zod 输入字段。</li>
+            <li>它能读什么，明确不能做什么。</li>
+            <li>两种失败情况及其稳定错误码。</li>
+            <li>返回给模型的证据字段。</li>
+          </ol>
+        </div>
+        <p>下一节会把你的设计变成 Node.js + TypeScript 的真实函数，并加入测试。请把答案直接发给我；哪里不确定也一起写出来。</p>
+      </section>
+      <section>
+        <h2>主资料</h2>
+        <p>阅读 <a href="https://ai-sdk.dev/docs/foundations/tools">AI SDK tools</a> 中关于工具定义的部分；只看 schema、execute 和错误处理。项目阅读入口：<a href="../reference/agent-project-map.html">Agent 项目地图</a>。</p>
+      </section>
+      <footer>不要猜 Agent 的定义。用你写出的工具边界来判断它：谁能调用、能造成什么影响、失败如何恢复。仍有疑问就直接追问。</footer>
+    </article>
+    <script>
+      document.querySelectorAll('.quiz').forEach((quiz) => {
+        quiz.querySelectorAll('button').forEach((button) => {
+          button.addEventListener('click', () => {
+            const result = quiz.querySelector('.quiz-result')
+            const correct = button.dataset.choice === quiz.dataset.answer
+            result.textContent = correct
+              ? '对。边界比“更聪明的提示词”更重要。'
+              : '再想一下：这个选择是否让模型直接拥有不可逆的业务权限？'
+            result.className = `quiz-result ${correct ? 'correct' : 'retry'}`
+          })
+        })
+      })
+    </script>
+  </body>
+</html>

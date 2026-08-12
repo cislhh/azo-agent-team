@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-08-06
+goal: A learner can start the web app and Hono API locally, inspect a correlated
+  health response, and validate the foundation without business functionality.

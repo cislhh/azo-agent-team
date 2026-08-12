@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Release 0 边界检查表</title>
+    <link rel="stylesheet" href="../assets/course.css">
+  </head>
+  <body>
+    <article>
+      <header>
+        <p class="eyebrow">Reference</p>
+        <h1>Release 0 边界检查表</h1>
+      </header>
+      <section>
+        <h2>请求边界</h2>
+        <ul>
+          <li>浏览器只调用公开 HTTP API，不能读取数据库或服务端密钥。</li>
+          <li>Next.js Web 负责页面、会话呈现与 UI 状态，不承载领域写入规则。</li>
+          <li>Hono API 负责 HTTP 适配、输入形状和错误映射，调用业务模块。</li>
+          <li>业务模块负责权限、不变量、事务边界和可识别的业务失败。</li>
+          <li>数据库保存事实；未来 Worker 处理可重试的异步副作用。</li>
+        </ul>
+      </section>
+      <section>
+        <h2>三个常见混淆</h2>
+        <ul>
+          <li><strong>请求 ID</strong> 关联一次请求的日志与响应，不是用户身份。</li>
+          <li><strong>Zod 校验</strong> 确认输入形状，不等于授权或领域正确性。</li>
+          <li><strong>HTTP 200</strong> 表示协议成功，不自动证明业务操作正确。</li>
+        </ul>
+      </section>
+    </article>
+  </body>
+</html>
